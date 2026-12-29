@@ -1,0 +1,24 @@
+# Dependencies & build artifacts
+node_modules/
+dist/
+target/
+*.log
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+
+# Signing keys & updater signatures (NEVER commit private keys!)
+*.key
+*.pem
+*.sig
+
+# Local reference & original user files (excluded from public repo)
+/Aula Hub Setup *.exe
+/screenshots/
+/icon_example.jpeg
+/context.md

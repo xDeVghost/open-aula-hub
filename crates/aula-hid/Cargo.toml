@@ -1,0 +1,9 @@
+[package]
+name = "aula-hid"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+aula-protocol.workspace = true
+hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
+thiserror.workspace = true
