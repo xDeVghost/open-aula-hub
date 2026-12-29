@@ -12,6 +12,16 @@ jobs:
     runs-on: windows-latest
 
     steps:
+      - name: Check signing secret is configured
+        shell: pwsh
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:TAURI_SIGNING_PRIVATE_KEY)) {
+            Write-Error "Secret TAURI_SIGNING_PRIVATE_KEY is missing or empty. Add it in Settings -> Secrets and variables -> Actions."
+            exit 1
+          }
+
       - name: Checkout repository
         uses: actions/checkout@v4
 
@@ -31,15 +41,48 @@ jobs:
         run: cargo test --workspace
 
       - name: Build NSIS installer and publish GitHub Release
+        id: tauri
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
-          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD || '' }}
         with:
           tagName: v__VERSION__
           releaseName: "Open Aula Hub v__VERSION__"
-          releaseBody: "Проверьте список изменений и файл `OpenAulaHub___VERSION___x64-setup.exe` ниже."
+          releaseBody: "Скачайте **`OpenAulaHub-Setup.exe`** (или `OpenAulaHub___VERSION___x64-setup.exe`) ниже."
           releaseDraft: true
           prerelease: false
           updaterJsonPreferNsis: true
+
+      - name: Upload stable OpenAulaHub-Setup.exe alias asset
+        shell: pwsh
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_ID: ${{ steps.tauri.outputs.releaseId }}
+        run: |
+          $setup = Get-ChildItem "target/release/bundle/nsis/OpenAulaHub_*_x64-setup.exe" | Select-Object -First 1
+          if (-not $setup) {
+            Write-Error "NSIS installer not found."
+            exit 1
+          }
+          $alias = Join-Path $setup.DirectoryName "OpenAulaHub-Setup.exe"
+          Copy-Item $setup.FullName $alias -Force
+
+          $headers = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            Accept = "application/vnd.github+json"
+          }
+          $existing = Invoke-RestMethod -Uri "https://api.github.com/repos/${{ github.repository }}/releases/$env:RELEASE_ID/assets" -Headers $headers
+          $oldAsset = $existing | Where-Object { $_.name -eq "OpenAulaHub-Setup.exe" }
+          if ($oldAsset) {
+            Invoke-RestMethod -Method Delete -Uri "https://api.github.com/repos/${{ github.repository }}/releases/assets/$($oldAsset.id)" -Headers $headers | Out-Null
+          }
+
+          $uploadUrl = "https://uploads.github.com/repos/${{ github.repository }}/releases/$env:RELEASE_ID/assets?name=OpenAulaHub-Setup.exe"
+          $uploadHeaders = @{
+            Authorization = "Bearer $env:GITHUB_TOKEN"
+            "Content-Type" = "application/octet-stream"
+          }
+          Invoke-RestMethod -Method Post -Uri $uploadUrl -Headers $uploadHeaders -InFile $alias | Out-Null
+          Write-Host "Uploaded OpenAulaHub-Setup.exe successfully."

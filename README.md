@@ -13,11 +13,11 @@
 
 <br />
 
-<a href="https://github.com/xDeVghost/open-aula-hub/releases/latest">
+<a href="https://github.com/xDeVghost/open-aula-hub/releases/latest/download/OpenAulaHub-Setup.exe">
   <img src="https://img.shields.io/badge/⬇_СКАЧАТЬ_УСТАНОВЩИК_(Windows_x64)-0284c7?style=for-the-badge" alt="Скачать установщик Open Aula Hub" height="44" />
 </a>
 
-<sub>Актуальный установщик: <code>OpenAulaHub_x64-setup.exe</code> в разделе <a href="https://github.com/xDeVghost/open-aula-hub/releases/latest">GitHub Releases</a> · автообновление встроено прямо в приложение</sub>
+<sub>Прямая загрузка: <code>OpenAulaHub-Setup.exe</code> · все версии в <a href="https://github.com/xDeVghost/open-aula-hub/releases/latest">GitHub Releases</a> · автообновление встроено в приложение</sub>
 
 </div>
 
